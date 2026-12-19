@@ -302,8 +302,12 @@ function ping(freq, t, len){
     o.connect(g); g.connect(master); o.start(t); o.stop(t + Math.max(1.3, len*1.6));
   });
 }
+const PLAY_TIMES = 2;   // ジングルベルを何回流すか
+let played = 0;
 function playTune(){
   if (!ac || !musicOn) return;
+  if (played >= PLAY_TIMES){ musicOn = false; soundBtn.textContent = "🔕"; return; }
+  played++;
   let t = ac.currentTime + 0.1;
   tune.forEach(([n,d])=>{ ping(N[n], t, d*beat); t += d*beat; });
   const total = tune.reduce((s,[,d])=>s+d,0)*beat;
@@ -314,7 +318,7 @@ function startMusic(){
   try{
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     if (!master){ master = ac.createGain(); master.gain.value = 0.55; master.connect(ac.destination); }
-    ac.resume(); clearTimeout(musicTimer); playTune();
+    ac.resume(); clearTimeout(musicTimer); played = 0; playTune();
   }catch(e){}
 }
 function stopMusic(){
@@ -340,6 +344,10 @@ envScene.addEventListener("click", ()=>{
 soundBtn.addEventListener("click", ()=>{
   musicOn = !musicOn; soundBtn.textContent = musicOn ? "🔔" : "🔕";
   musicOn ? startMusic() : stopMusic();
+});
+// LINEを閉じたり別の画面に移ったら音を止める
+document.addEventListener("visibilitychange", ()=>{
+  if (document.hidden && musicOn){ musicOn = false; soundBtn.textContent = "🔕"; stopMusic(); }
 });
 document.getElementById("replayBtn").addEventListener("click", ()=>{
   cardScene.classList.remove("show");
