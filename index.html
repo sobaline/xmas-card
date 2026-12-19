@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas</title>
+
+<!-- ▼ LINEに貼ったときのサムネイル設定（公開後に URL を自分のものに書き換える） -->
+<meta property="og:title" content="Merry Christmas 🎄">
+<meta property="og:description" content="あなたにクリスマスカードが届きました。タップして開いてね。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://あなたのユーザー名.github.io/xmas/ogp.png">
+<meta property="og:url" content="https://あなたのユーザー名.github.io/xmas/">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --night:#0d1f2d; --night2:#16364a;
+    --red:#a3242c; --red-dark:#7d1a21;
+    --green:#1f4d3a; --gold:#c9a24a; --paper:#fbf6ea; --ink:#3a2a1e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden}
+  body{
+    background:radial-gradient(ellipse at 50% 20%, var(--night2), var(--night) 70%);
+    font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    min-height:100dvh;
+  }
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+
+  /* ---------- 封筒 ---------- */
+  #envelopeScene{
+    position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:28px;
+    transition:opacity .8s ease, transform .8s ease;
+    cursor:pointer;
+  }
+  #envelopeScene.hide{opacity:0;transform:scale(.92);pointer-events:none}
+  .envelope{
+    position:relative;width:min(78vw,320px);aspect-ratio:1.5;
+    perspective:900px;
+    animation:float 3.2s ease-in-out infinite;
+  }
+  @keyframes float{50%{transform:translateY(-8px)}}
+  .env-back{position:absolute;inset:0;background:var(--red-dark);border-radius:6px}
+  .letter{
+    position:absolute;left:7%;right:7%;top:8%;bottom:6%;
+    background:var(--paper);border-radius:4px;
+    box-shadow:inset 0 0 0 3px #fff, inset 0 0 0 4px var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Great Vibes","Snell Roundhand","Times New Roman",serif;font-size:clamp(22px,7vw,32px);color:var(--red);
+    transition:transform 1s cubic-bezier(.3,.8,.3,1) .5s;
+  }
+  .env-front{
+    position:absolute;inset:0;border-radius:6px;overflow:hidden;
+    background:
+      linear-gradient(to top right, transparent 49.5%, var(--red) 50%) left/50.2% 100% no-repeat,
+      linear-gradient(to top left,  transparent 49.5%, var(--red) 50%) right/50.2% 100% no-repeat;
+    filter:drop-shadow(0 -2px 3px rgba(0,0,0,.15));
+  }
+  .env-front::after{ /* 下側の三角 */
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(to bottom, transparent 0, transparent 0);
+    clip-path:polygon(0 100%,50% 45%,100% 100%);
+    background-color:#b02a33;
+  }
+  .flap{
+    position:absolute;left:0;right:0;top:0;height:58%;
+    background:#8e1f27;clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top;transition:transform .6s ease, z-index 0s linear .3s;z-index:3;
+  }
+  .seal{
+    position:absolute;left:50%;top:52%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #e0bf6a, var(--gold) 55%, #9c7a2c);
+    box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:4;
+    display:flex;align-items:center;justify-content:center;font-size:22px;
+    transition:opacity .3s;
+  }
+  .envelope.open .flap{transform:rotateX(180deg);z-index:-1}
+  .envelope.open .seal{opacity:0}
+  .envelope.open .letter{transform:translateY(-70%)}
+  .tap{
+    color:#f3e7c9;font-size:15px;letter-spacing:.25em;
+    animation:blink 1.8s ease-in-out infinite;
+  }
+  @keyframes blink{50%{opacity:.35}}
+
+  /* ---------- カード ---------- */
+  #cardScene{
+    position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:16px 16px calc(70px + env(safe-area-inset-bottom));
+    opacity:0;pointer-events:none;transition:opacity 1.2s ease;
+  }
+  #cardScene.show{opacity:1;pointer-events:auto}
+  .card{
+    width:min(92vw,400px);max-height:100%;overflow:auto;
+    background:var(--paper);
+    border-radius:10px;padding:18px 22px 22px;text-align:center;
+    box-shadow:0 20px 50px rgba(0,0,0,.45), inset 0 0 0 6px var(--paper), inset 0 0 0 7.5px var(--gold);
+    transform:translateY(30px) scale(.96);transition:transform 1.2s cubic-bezier(.2,.8,.3,1);
+    position:relative;
+  }
+  #cardScene.show .card{transform:none}
+  .holly{position:absolute;width:58px;top:10px}
+  .holly.l{left:10px}.holly.r{right:10px;transform:scaleX(-1)}
+
+  .tree{width:105px;height:auto;margin:6px auto 0;display:block;overflow:visible}
+  .tree .layer{transform-origin:75px 190px;opacity:0;transform:scale(.6)}
+  .show .tree .layer{animation:grow .7s cubic-bezier(.3,1.4,.5,1) forwards}
+  .show .tree .l1{animation-delay:.6s}.show .tree .l2{animation-delay:.8s}.show .tree .l3{animation-delay:1s}
+  @keyframes grow{to{opacity:1;transform:none}}
+  .tree .star{opacity:0;transform-origin:75px 14px}
+  .show .tree .star{animation:starIn .8s ease 1.4s forwards, spin 6s linear 2.2s infinite}
+  @keyframes starIn{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}
+  @keyframes spin{0%,100%{filter:drop-shadow(0 0 2px #ffd970)}50%{filter:drop-shadow(0 0 9px #ffd970)}}
+  .bulb{opacity:0}
+  .show .bulb{animation:twinkle 1.6s ease-in-out infinite}
+
+  @keyframes twinkle{0%,100%{opacity:.35}50%{opacity:1}}
+
+  .title{
+    font-family:"Great Vibes","Snell Roundhand","Times New Roman",serif;font-weight:400;color:var(--red);
+    font-size:clamp(36px,10vw,46px);line-height:1.05;margin:4px 0 2px;
+    opacity:0;
+  }
+  .show .title{animation:fadeUp 1s ease 1.8s forwards}
+  .to{font-size:21px;font-weight:700;text-align:left;margin:10px 4px 6px;opacity:0}
+  .msg p{font-size:19px;line-height:1.7;text-align:left;margin:0 4px;opacity:0}
+  .from{font-size:19px;text-align:right;margin:14px 4px 0;opacity:0}
+  .fade{animation:fadeUp .9s ease forwards}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .divider{width:60%;height:1px;margin:6px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+  .btns{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;display:flex;gap:10px}
+  .btns button{
+    width:44px;height:44px;border-radius:50%;border:1px solid rgba(201,162,74,.6);
+    background:rgba(13,31,45,.6);color:#f3e7c9;font-size:18px;backdrop-filter:blur(4px);
+    opacity:0;pointer-events:none;transition:opacity .6s;
+  }
+  .btns.show button{opacity:1;pointer-events:auto}
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+
+<!-- 封筒 -->
+<div id="envelopeScene" role="button" aria-label="タップしてカードを開く">
+  <div class="envelope" id="envelope">
+    <div class="env-back"></div>
+    <div class="letter">Merry Christmas</div>
+    <div class="env-front"></div>
+    <div class="flap"></div>
+    <div class="seal">🎄</div>
+  </div>
+  <div class="tap">タップしてひらく</div>
+</div>
+
+<!-- カード -->
+<div id="cardScene">
+  <div class="card">
+    <svg class="holly l" viewBox="0 0 60 40" aria-hidden="true">
+      <path d="M8 22c6-10 16-12 24-8-4 2-3 6 0 8-8 4-18 4-24 0z" fill="#2f6b4c"/>
+      <path d="M22 10c10-4 20 0 26 8-4-1-7 2-6 6-9-2-16-6-20-14z" fill="#3c8059"/>
+      <circle cx="30" cy="22" r="4.2" fill="#c2303a"/><circle cx="37" cy="25" r="4.2" fill="#d63a44"/><circle cx="31" cy="29" r="4.2" fill="#b02a33"/>
+    </svg>
+    <svg class="holly r" viewBox="0 0 60 40" aria-hidden="true">
+      <path d="M8 22c6-10 16-12 24-8-4 2-3 6 0 8-8 4-18 4-24 0z" fill="#2f6b4c"/>
+      <path d="M22 10c10-4 20 0 26 8-4-1-7 2-6 6-9-2-16-6-20-14z" fill="#3c8059"/>
+      <circle cx="30" cy="22" r="4.2" fill="#c2303a"/><circle cx="37" cy="25" r="4.2" fill="#d63a44"/><circle cx="31" cy="29" r="4.2" fill="#b02a33"/>
+    </svg>
+
+    <svg class="tree" viewBox="0 0 150 200" aria-hidden="true">
+      <rect x="66" y="178" width="18" height="18" rx="2" fill="#6b4a2f"/>
+      <polygon class="layer l1" points="75,70 18,182 132,182" fill="#1f4d3a"/>
+      <polygon class="layer l2" points="75,44 30,128 120,128" fill="#26603f"/>
+      <polygon class="layer l3" points="75,22 42,82 108,82" fill="#2f6f49"/>
+      <path class="layer l1" d="M36 150 Q75 168 116 146" stroke="#c9a24a" stroke-width="2" fill="none"/>
+      <path class="layer l2" d="M46 108 Q75 122 104 104" stroke="#c9a24a" stroke-width="2" fill="none"/>
+      <g id="bulbs"></g>
+      <polygon class="star" points="75,2 79.7,11.5 90,13 82.5,20.3 84.3,30.6 75,25.7 65.7,30.6 67.5,20.3 60,13 70.3,11.5" fill="#f2c94c"/>
+    </svg>
+
+    <h1 class="title">Merry Christmas</h1>
+    <div class="divider"></div>
+    <p class="to" id="to"></p>
+    <div class="msg" id="msg"></div>
+    <p class="from" id="from"></p>
+  </div>
+</div>
+
+<div class="btns" id="btns">
+  <button id="soundBtn" aria-label="音のオン・オフ">🔔</button>
+  <button id="replayBtn" aria-label="もう一度見る">↺</button>
+</div>
+
+<script>
+/* =====================================================
+   ここを書き換えればメッセージが変わります
+   ===================================================== */
+const CARD = {
+  to:   "中井愛様",
+  message: [
+    "メリークリスマス。",
+    "寒い日が続きますので、",
+    "ご自愛ください",
+    "よいお年をお迎えください。"
+  ],
+  from: "加賀爪より",
+  music: true      // BGM（オルゴールのジングルベル）を流すなら true、流さないなら false
+};
+/* ===================================================== */
+
+// URLに ?to=名前 を付けると宛名を上書き（例: index.html?to=ゆうき）
+const qTo = new URLSearchParams(location.search).get("to");
+if (qTo) CARD.to = qTo + "へ";
+
+// ---------- 雪 ----------
+const cv = document.getElementById("snow"), cx = cv.getContext("2d");
+let W, H, flakes = [];
+function resize(){
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W*d; cv.height = H*d; cx.setTransform(d,0,0,d,0,0);
+}
+resize(); addEventListener("resize", resize);
+function makeFlake(top){
+  return {x:Math.random()*W, y: top ? -10 : Math.random()*H, r:Math.random()*2.4+0.8,
+          v:Math.random()*0.6+0.35, s:Math.random()*Math.PI*2, a:Math.random()*0.5+0.4};
+}
+let snowAmount = 45;
+for (let i=0;i<snowAmount;i++) flakes.push(makeFlake(false));
+function snow(){
+  cx.clearRect(0,0,W,H);
+  while (flakes.length < snowAmount) flakes.push(makeFlake(true));
+  for (const f of flakes){
+    f.y += f.v * (0.6 + f.r*0.35); f.s += 0.012; f.x += Math.sin(f.s)*0.4;
+    if (f.y > H+10){ Object.assign(f, makeFlake(true)); }
+    cx.beginPath(); cx.arc(f.x,f.y,f.r,0,Math.PI*2);
+    cx.fillStyle = `rgba(255,255,255,${f.a})`; cx.fill();
+  }
+  requestAnimationFrame(snow);
+}
+snow();
+
+// ---------- ツリーの電球 ----------
+const bulbsG = document.getElementById("bulbs");
+const bulbPos = [[60,70],[90,72],[52,100],[75,96],[98,102],[44,140],[66,136],[88,142],[108,138],[34,170],[58,166],[84,170],[112,168]];
+const colors = ["#ffd970","#ff6b6b","#7fd3ff","#ffffff"];
+bulbPos.forEach(([x,y],i)=>{
+  const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+  c.setAttribute("cx",x); c.setAttribute("cy",y); c.setAttribute("r",3.2);
+  c.setAttribute("fill",colors[i%colors.length]); c.setAttribute("class","bulb");
+  c.style.animationDelay = (1.6 + (i*0.37)%1.6)+"s";
+  bulbsG.appendChild(c);
+});
+
+// ---------- メッセージ ----------
+const toEl = document.getElementById("to"), msgEl = document.getElementById("msg"), fromEl = document.getElementById("from");
+function fillText(){
+  toEl.textContent = CARD.to; fromEl.textContent = CARD.from;
+  msgEl.innerHTML = "";
+  CARD.message.forEach(line=>{ const p=document.createElement("p"); p.textContent=line; msgEl.appendChild(p); });
+}
+let timers = [];
+function revealText(){
+  timers.forEach(clearTimeout); timers = [];
+  const items = [toEl, ...msgEl.children, fromEl];
+  items.forEach(el=>{ el.classList.remove("fade"); el.style.opacity=0; });
+  let t = 2700;
+  items.forEach((el,i)=>{
+    timers.push(setTimeout(()=>{ el.classList.add("fade"); el.scrollIntoView({behavior:"smooth",block:"nearest"}); }, t));
+    t += (i===0 ? 1000 : 1300);
+  });
+}
+
+// ---------- オルゴール（ジングルベル：パブリックドメイン曲） ----------
+let ac = null, musicOn = CARD.music, musicTimer = null, master = null;
+const N = {C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880,C6:1046.5,G4:392,B4:493.88};
+const tune = [
+  ["E5",1],["E5",1],["E5",2], ["E5",1],["E5",1],["E5",2],
+  ["E5",1],["G5",1],["C5",1.5],["D5",.5], ["E5",4],
+  ["F5",1],["F5",1],["F5",1.5],["F5",.5], ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],
+  ["E5",1],["D5",1],["D5",1],["E5",1], ["D5",2],["G5",2],
+  ["E5",1],["E5",1],["E5",2], ["E5",1],["E5",1],["E5",2],
+  ["E5",1],["G5",1],["C5",1.5],["D5",.5], ["E5",4],
+  ["F5",1],["F5",1],["F5",1.5],["F5",.5], ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],
+  ["G5",1],["G5",1],["F5",1],["D5",1], ["C5",4]
+];
+const beat = 0.32;
+function ping(freq, t, len){
+  [1, 2, 3.01].forEach((m,k)=>{
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = freq*m;
+    const vol = [0.22,0.07,0.03][k];
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t+0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(1.2, len*1.5));
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + Math.max(1.3, len*1.6));
+  });
+}
+function playTune(){
+  if (!ac || !musicOn) return;
+  let t = ac.currentTime + 0.1;
+  tune.forEach(([n,d])=>{ ping(N[n], t, d*beat); t += d*beat; });
+  const total = tune.reduce((s,[,d])=>s+d,0)*beat;
+  musicTimer = setTimeout(playTune, (total + 2.5)*1000);
+}
+function startMusic(){
+  if (!CARD.music) return;
+  try{
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (!master){ master = ac.createGain(); master.gain.value = 0.55; master.connect(ac.destination); }
+    ac.resume(); clearTimeout(musicTimer); playTune();
+  }catch(e){}
+}
+function stopMusic(){
+  clearTimeout(musicTimer);
+  if (master && ac){ master.gain.setTargetAtTime(0, ac.currentTime, 0.1);
+    setTimeout(()=>{ master.disconnect(); master=null; }, 400); }
+}
+
+// ---------- 開く ----------
+const envScene = document.getElementById("envelopeScene"), envelope = document.getElementById("envelope");
+const cardScene = document.getElementById("cardScene"), btns = document.getElementById("btns");
+const soundBtn = document.getElementById("soundBtn");
+fillText();
+if (!CARD.music) soundBtn.style.display = "none";
+let opened = false;
+envScene.addEventListener("click", ()=>{
+  if (opened) return; opened = true;
+  if (musicOn) startMusic();
+  envelope.classList.add("open");
+  setTimeout(()=>{ envScene.classList.add("hide"); snowAmount = 90; }, 1500);
+  setTimeout(()=>{ cardScene.classList.add("show"); btns.classList.add("show"); revealText(); }, 2000);
+});
+soundBtn.addEventListener("click", ()=>{
+  musicOn = !musicOn; soundBtn.textContent = musicOn ? "🔔" : "🔕";
+  musicOn ? startMusic() : stopMusic();
+});
+document.getElementById("replayBtn").addEventListener("click", ()=>{
+  cardScene.classList.remove("show");
+  setTimeout(()=>{ void cardScene.offsetWidth; cardScene.classList.add("show"); revealText(); }, 600);
+});
+</script>
+</body>
+</html>
